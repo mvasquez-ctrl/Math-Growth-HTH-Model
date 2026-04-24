@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTH Math Improvement Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f7f5f0;
+    color: #2c2825;
+  }
+
+  :root {
+    --navy: #1a3d5c;
+    --blue: #2b6c9e;
+    --gold: #d4952a;
+    --gold-light: #f5d48b;
+    --amber: #e8a838;
+    --teal: #2a8c82;
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --border: #e4dfd6;
+    --text: #2c2825;
+    --text-mid: #6b6560;
+    --text-light: #9b958e;
+    --exceeded: #1a7a4c;
+    --met: #6db86b;
+    --nearly: #f0c94a;
+    --not-met: #d45b3c;
+    --q1: #c94a3a; --q2: #e89545; --q3: #f0c94a; --q4: #7bc87a; --q5: #2a8c4a;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, #24547a 100%);
+    padding: 16px 24px 12px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .header-sub { font-size: 10px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px; }
+  .header-title { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; }
+  .header-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.12); border-radius: 8px; padding: 5px 12px;
+  }
+  .header-badge .yr { font-size: 10px; opacity: 0.7; }
+  .header-badge .val { font-size: 13px; font-weight: 700; }
+  .demo-tag {
+    font-size: 9px; background: var(--gold); color: var(--navy);
+    border-radius: 4px; padding: 2px 6px; font-weight: 700; margin-left: 6px;
+  }
+
+  /* Filters */
+  .filters {
+    padding: 10px 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 14px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .filter-group label {
+    font-size: 10px; font-weight: 600; color: var(--text-mid);
+    display: block; margin-bottom: 2px;
+  }
+  .filter-group select {
+    padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+    font-size: 12px; font-family: inherit; background: #fff; cursor: pointer;
+  }
+  .filter-info {
+    margin-left: auto; font-size: 11px; color: var(--text-light); padding-bottom: 6px;
+  }
+
+  /* Tabs */
+  .tabs {
+    padding: 0 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 10px 14px; font-size: 12px; font-weight: 500;
+    color: var(--text-mid); background: none; border: none;
+    cursor: pointer; border-bottom: 3px solid transparent;
+    font-family: inherit; white-space: nowrap; transition: all 0.15s;
+  }
+  .tab.active { font-weight: 700; color: var(--navy); border-bottom-color: var(--gold); }
+  .tab:hover { color: var(--navy); }
+
+  /* Content */
+  .content { padding: 16px 24px; max-width: 880px; margin: 0 auto; }
+  .domain-desc { font-size: 11px; color: var(--text-mid); margin-bottom: 14px; line-height: 1.5; }
+
+  /* Card */
+  .card {
+    background: var(--card); border-radius: 10px; padding: 18px 22px;
+    border: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+  .card-subtitle { font-size: 11px; color: var(--text-mid); margin-bottom: 14px; }
+
+  /* Gauge */
+  .gauge { margin-bottom: 16px; }
+  .gauge-label { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .gauge-row { display: flex; align-items: center; gap: 10px; }
+  .gauge-track {
+    flex: 1; position: relative; height: 24px;
+    background: linear-gradient(90deg, var(--border) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    border-radius: 4px; overflow: hidden;
+  }
+  .gauge-marker {
+    position: absolute; top: 0; bottom: 0; width: 3px;
+    background: var(--navy); transform: translateX(-50%); z-index: 2;
+  }
+  .gauge-net {
+    position: absolute; top: 2px; bottom: 2px; width: 2px;
+    background: var(--text-light); transform: translateX(-50%); opacity: 0.5;
+  }
+  .gauge-score { min-width: 65px; text-align: right; }
+  .gauge-score .val { font-size: 19px; font-weight: 800; color: var(--navy); }
+  .gauge-score .pctl { font-size: 10px; color: var(--text-mid); }
+  .gauge-axis {
+    display: flex; justify-content: space-between;
+    font-size: 9px; color: var(--text-light); margin-top: 2px;
+  }
+
+  /* Quintile bar */
+  .quintile { margin-bottom: 14px; }
+  .quintile-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
+  .quintile-header .label { font-size: 11px; font-weight: 600; color: var(--text); }
+  .quintile-header .pctl { font-size: 12px; font-weight: 700; color: var(--navy); }
+  .quintile-bar { display: flex; height: 22px; border-radius: 3px; overflow: hidden; }
+  .quintile-bar .seg {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 600; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3);
+  }
+  .quintile-labels { display: flex; margin-top: 1px; }
+  .quintile-labels span { font-size: 8px; color: var(--text-light); text-align: center; }
+
+  /* Stacked bar */
+  .stacked-row { margin-bottom: 10px; }
+  .stacked-label { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+  .stacked-bar { display: flex; height: 24px; border-radius: 4px; overflow: hidden; }
+  .stacked-bar .seg {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 600; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.25);
+  }
+  .stacked-legend {
+    display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .stacked-legend .item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-mid); }
+  .stacked-legend .swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* Metric badge */
+  .badges { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .badge {
+    text-align: center; padding: 12px 16px; border-radius: 8px; min-width: 90px;
+  }
+  .badge .val { font-size: 24px; font-weight: 800; font-family: 'DM Mono', monospace; }
+  .badge .lbl { font-size: 10px; color: var(--text-mid); margin-top: 2px; }
+  .badge .trend { font-size: 10px; font-weight: 600; margin-top: 3px; }
+
+  /* Off-track table */
+  .ot-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .ot-table th {
+    text-align: center; padding: 7px 10px; color: var(--navy);
+    font-weight: 700; border-bottom: 2px solid var(--navy);
+  }
+  .ot-table th:first-child { text-align: left; }
+  .ot-table td { padding: 8px 10px; text-align: center; border-bottom: 1px solid var(--border); }
+  .ot-table td:first-child { text-align: left; font-weight: 600; }
+  .ot-chip {
+    display: inline-block; padding: 3px 12px; border-radius: 6px; font-weight: 700;
+  }
+
+  /* Practice bars */
+  .practice-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .practice-label { width: 110px; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .practice-track { flex: 1; display: flex; gap: 3px; height: 20px; }
+  .practice-bar { border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; color: #fff; }
+  .practice-legend { display: flex; gap: 14px; font-size: 10px; color: var(--text-mid); margin-bottom: 10px; }
+
+  /* Placeholder */
+  .placeholder {
+    padding: 20px; border-radius: 8px; text-align: center;
+    font-size: 12px; color: var(--text-mid);
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 24px; padding: 14px 18px; background: rgba(26,61,92,0.04);
+    border-radius: 8px; font-size: 10px; color: var(--text-mid); line-height: 1.6;
+  }
+  .footer strong { color: var(--navy); }
+
+  .legend-row {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 10px; color: var(--text-mid); margin-bottom: 14px;
+  }
+  .legend-line { display: inline-block; width: 12px; height: 3px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+
+  .note-box {
+    margin-top: 14px; padding: 12px 16px; border-radius: 8px;
+    border: 1px dashed; font-size: 11px;
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 12px 16px; }
+    .filters, .tabs, .content { padding-left: 16px; padding-right: 16px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .tab { padding: 8px 10px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <div class="header-sub">High Tech High Network</div>
+    <div class="header-title">Math Improvement Dashboard</div>
+  </div>
+  <div class="header-badge">
+    <span class="yr">SY</span>
+    <span class="val">2025-26</span>
+    <span class="demo-tag">DEMO DATA</span>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="filters">
+  <div class="filter-group">
+    <label>Grade Band</label>
+    <select id="bandFilter">
+      <option value="all">All Bands</option>
+      <option value="K-5">K-5</option>
+      <option value="6-8">6-8</option>
+      <option value="9-12">9-12</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>School</label>
+    <select id="schoolFilter" style="min-width:180px"></select>
+  </div>
+  <div class="filter-info" id="filterInfo"></div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs" id="tabBar"></div>
+
+<!-- Content -->
+<div class="content">
+  <div class="domain-desc" id="domainDesc"></div>
+  <div id="domainContent"></div>
+  <div class="footer">
+    <strong>Data sources:</strong> CAASPP (CDE), NWEA MAP Growth, YouthTruth Student Survey, PowerSchool SIS, HTH Math Practices Assessment.
+    All data shown is synthetic for prototype purposes. Production version will connect to BigQuery.<br>
+    <strong>School list:</strong> 13 campuses shown — confirm full 16-campus roster for production.
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const SCHOOLS = [
+  { code: "HTH", name: "High Tech High", region: "Point Loma", band: "9-12" },
+  { code: "HTMA", name: "HTH Media Arts", region: "Point Loma", band: "9-12" },
+  { code: "HTHI", name: "HTH International", region: "Point Loma", band: "9-12" },
+  { code: "HTHNC", name: "HTH North County", region: "North County", band: "9-12" },
+  { code: "HTHCV", name: "HTH Chula Vista", region: "Chula Vista", band: "9-12" },
+  { code: "HTM", name: "HT Middle", region: "Point Loma", band: "6-8" },
+  { code: "HTMMA", name: "HT Middle Media Arts", region: "Point Loma", band: "6-8" },
+  { code: "HTMNC", name: "HT Middle North County", region: "North County", band: "6-8" },
+  { code: "HTMCV", name: "HT Middle Chula Vista", region: "Chula Vista", band: "6-8" },
+  { code: "HTE", name: "HT Elementary", region: "Point Loma", band: "K-5" },
+  { code: "HTEX", name: "HT Elem Explorer", region: "Point Loma", band: "K-5" },
+  { code: "HTENC", name: "HT Elem North County", region: "North County", band: "K-5" },
+  { code: "HTECV", name: "HT Elem Chula Vista", region: "Chula Vista", band: "K-5" },
+];
+
+const GRADES = { "K-5": [3,4,5], "6-8": [6,7,8], "9-12": [9,10,11,12] };
+
+function seed(s, i) { return ((s.charCodeAt(Math.min(2, s.length-1)) + s.length) * (i+1) * 7) % 100; }
+
+// Domain 1: CAASPP
+function getCaaspp(school) {
+  const s = SCHOOLS.find(x => x.code === school);
+  if (!s) return [];
+  return GRADES[s.band].map(g => {
+    const sd = seed(school, g);
+    const exceeded = 8 + (sd % 10);
+    const met = 17 + (sd % 12);
+    const nearly = 28 + (sd % 12);
+    const notMet = 100 - exceeded - met - nearly;
+    return { grade: g, exceeded, met, nearly, notMet, metOrExceeded: exceeded + met };
+  });
+}
+
+// Domain 2 & 4: Survey
+const IDENTITY_ITEMS = [
+  "I can ask questions when I don't understand",
+  "I keep trying when the work gets hard",
+  "We work on interesting problems",
+  "I can be good at math if I work hard",
+  "It is important for everyone to learn math",
+];
+const ENGAGE_ITEMS = [
+  "My math teacher believes I can learn",
+  "I feel like I belong in my math class",
+  "Math class is where I feel respected",
+];
+
+function getSurvey(school, items) {
+  return items.map((item, i) => {
+    const sd = seed(school, i);
+    const score = +(3.4 + sd / 120).toFixed(2);
+    const pctl = 55 + (sd % 44);
+    const net = +(score - 0.05 - (sd % 10) / 100).toFixed(2);
+    return { item, score, pctl, net };
+  });
+}
+
+// Domain 3: Off-Track
+function getOffTrack(school) {
+  const s = SCHOOLS.find(x => x.code === school);
+  if (!s) return [];
+  return GRADES[s.band].map(g => {
+    const sd = seed(school, g);
+    const q1 = +(14 + sd / 5).toFixed(1);
+    const q2 = +(q1 - 1.5 - (sd % 5) / 2).toFixed(1);
+    return {
+      grade: g,
+      q1Pct: Math.max(5, q1),
+      q2Pct: Math.max(4, q2),
+      q1N: 70 + g * 4 + (sd % 20),
+      type: s.band === "9-12" ? "D/F Marks" : "Level 1-2",
+    };
+  });
+}
+
+// Domain 5: MAP
+function getMap(school) {
+  const s = SCHOOLS.find(x => x.code === school);
+  if (!s) return [];
+  return GRADES[s.band].map(g => {
+    const sd = seed(school, g);
+    return {
+      grade: g,
+      growthPctl: 42 + (sd % 28),
+      achPctlFall: 38 + (sd % 32),
+      achPctlWinter: 40 + (sd % 32),
+      growthQ: [4+(sd%7), 16+(sd%14), 26+(sd%10), 28+(sd%10), 10+(sd%12)],
+      achQFall: [5+(sd%9), 14+(sd%12), 22+(sd%10), 26+(sd%10), 18+(sd%14)],
+      achQWinter: [4+(sd%8), 13+(sd%11), 23+(sd%9), 27+(sd%10), 19+(sd%13)],
+    };
+  });
+}
+
+// Math Practices
+const PRACTICES = ["Perseverance", "Reasoning", "Modeling", "Communication"];
+function getPractices(school) {
+  return PRACTICES.map((p, i) => {
+    const sd = seed(school, i);
+    return {
+      practice: p,
+      fall: 40 + (sd % 32),
+      winter: 45 + (sd % 32),
+    };
+  });
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────
+const TABS = [
+  { id: "proficiency", label: "📊 Math Milestones", desc: "Annual CAASPP results (grades 3-8, 11) — % meeting or exceeding state standards. Supplemented by course passage rates for 9-12." },
+  { id: "engagement", label: "🔥 Practice & Engagement", desc: "Math practice engagement from YouthTruth surveys and internal HTH Math Practices observations." },
+  { id: "offtrack", label: "⚠️ Off-Track Alerts", desc: "Quarterly snapshots from PowerSchool. Grades 9-12: D/F marks. K-8: Level 1 or 2 on standards-based grading." },
+  { id: "identity", label: "🧠 Math Identity", desc: "Student perceptions of belonging, agency, and mathematical identity from YouthTruth and the Student Math Survey." },
+  { id: "growth", label: "📈 Growth (MAP)", desc: "NWEA MAP Growth — Conditional Growth Index measuring student progress from Fall to Winter." },
+];
+
+// ── RENDER HELPERS ────────────────────────────────────────────────────
+function renderGauge(item) {
+  const netPos = ((item.net - 2.5) / 2) * 100;
+  return `
+    <div class="gauge">
+      <div class="gauge-label">${item.item}</div>
+      <div class="gauge-row">
+        <div class="gauge-track">
+          <div class="gauge-marker" style="left:${item.pctl}%"></div>
+          <div class="gauge-net" style="left:${Math.min(100, Math.max(0, netPos))}%"></div>
+        </div>
+        <div class="gauge-score">
+          <div class="val">${item.score}</div>
+          <div class="pctl">${item.pctl}th pctl</div>
+        </div>
+      </div>
+      <div class="gauge-axis"><span>0th</span><span>25th</span><span>50th</span><span>75th</span><span>100th</span></div>
+    </div>`;
+}
+
+function renderQuintile(q, label, pctl) {
+  const colors = ['var(--q1)','var(--q2)','var(--q3)','var(--q4)','var(--q5)'];
+  const names = ['Low','Lo-Avg','Avg','Hi-Avg','High'];
+  const total = q.reduce((a,b) => a+b, 0);
+  const segs = q.map((v, i) => {
+    const w = (v / total) * 100;
+    return `<div class="seg" style="width:${w}%;background:${colors[i]}">${w > 8 ? v+'%' : ''}</div>`;
+  }).join('');
+  const labs = q.map((v, i) => `<span style="flex:${v}">${names[i]}</span>`).join('');
+  return `
+    <div class="quintile">
+      <div class="quintile-header">
+        <span class="label">${label}</span>
+        <span class="pctl">${pctl}th pctl</span>
+      </div>
+      <div class="quintile-bar">${segs}</div>
+      <div class="quintile-labels">${labs}</div>
+    </div>`;
+}
+
+function chipColor(pct) {
+  if (pct > 25) return 'var(--not-met)';
+  if (pct > 18) return 'var(--gold)';
+  if (pct > 10) return 'var(--nearly)';
+  return 'var(--exceeded)';
+}
+
+// ── DOMAIN RENDERERS ──────────────────────────────────────────────────
+function renderProficiency(school) {
+  const data = getCaaspp(school);
+  const s = SCHOOLS.find(x => x.code === school);
+  if (!data.length) return '<div style="color:var(--text-light);padding:16px">No CAASPP data for this school.</div>';
+
+  const badges = data.map(d =>
+    `<div class="badge" style="background:${d.metOrExceeded >= 35 ? 'var(--exceeded)' : d.metOrExceeded >= 25 ? 'var(--gold)' : 'var(--not-met)'}12;border:1px solid ${d.metOrExceeded >= 35 ? 'var(--exceeded)' : d.metOrExceeded >= 25 ? 'var(--gold)' : 'var(--not-met)'}33">
+      <div class="val" style="color:${d.metOrExceeded >= 35 ? 'var(--exceeded)' : d.metOrExceeded >= 25 ? 'var(--gold)' : 'var(--not-met)'}">${d.metOrExceeded}%</div>
+      <div class="lbl">Gr ${d.grade} Met+</div>
+    </div>`
+  ).join('');
+
+  const legend = `<div class="stacked-legend">
+    <div class="item"><div class="swatch" style="background:var(--exceeded)"></div>Exceeded</div>
+    <div class="item"><div class="swatch" style="background:var(--met)"></div>Met</div>
+    <div class="item"><div class="swatch" style="background:var(--nearly)"></div>Nearly Met</div>
+    <div class="item"><div class="swatch" style="background:var(--not-met)"></div>Not Met</div>
+  </div>`;
+
+  const bars = data.map(d => `
+    <div class="stacked-row">
+      <div class="stacked-label">Grade ${d.grade}</div>
+      <div class="stacked-bar">
+        <div class="seg" style="width:${d.exceeded}%;background:var(--exceeded)">${d.exceeded > 6 ? d.exceeded+'%' : ''}</div>
+        <div class="seg" style="width:${d.met}%;background:var(--met)">${d.met > 6 ? d.met+'%' : ''}</div>
+        <div class="seg" style="width:${d.nearly}%;background:var(--nearly)">${d.nearly > 6 ? d.nearly+'%' : ''}</div>
+        <div class="seg" style="width:${d.notMet}%;background:var(--not-met)">${d.notMet > 6 ? d.notMet+'%' : ''}</div>
+      </div>
+    </div>
+  `).join('');
+
+  let extra = '';
+  if (s && s.band === '9-12') {
+    extra = `<div class="card">
+      <div class="card-title">Course Passage Rate (C- or better)</div>
+      <div class="card-subtitle">Internal PowerSchool data — complements CAASPP for full 9-12 picture</div>
+      <div class="placeholder" style="background:var(--gold)08;border:1px dashed var(--gold)44">
+        ⏳ Awaiting PowerSchool course passage export — schema ready
+      </div>
+    </div>`;
+  }
+
+  return `<div class="card">
+    <div class="card-title">CAASPP Proficiency by Grade — 2024-25</div>
+    <div class="card-subtitle">% of students at each performance level</div>
+    <div class="badges">${badges}</div>
+    ${legend}${bars}
+  </div>${extra}`;
+}
+
+function renderEngagement(school) {
+  const survey = getSurvey(school, ENGAGE_ITEMS);
+  const practices = getPractices(school);
+
+  const gauges = survey.map(renderGauge).join('');
+
+  const maxPct = 100;
+  const pracBars = practices.map(p => `
+    <div class="practice-row">
+      <div class="practice-label">${p.practice}</div>
+      <div class="practice-track">
+        <div class="practice-bar" style="width:${p.fall * 0.9}%;background:var(--blue)">${p.fall}%</div>
+        <div class="practice-bar" style="width:${p.winter * 0.9}%;background:var(--teal)">${p.winter}%</div>
+      </div>
+    </div>
+  `).join('');
+
+  return `<div class="card">
+    <div class="card-title">Math Practice Engagement</div>
+    <div class="card-subtitle">YouthTruth survey — student engagement in math</div>
+    <div class="legend-row">
+      <span><span class="legend-line" style="background:var(--navy)"></span> Your school</span>
+      <span><span class="legend-line" style="background:var(--text-light)"></span> HTH network avg</span>
+    </div>
+    ${gauges}
+  </div>
+  <div class="card">
+    <div class="card-title">HTH Math Practices Assessment</div>
+    <div class="card-subtitle">% proficient by practice area — Fall vs Winter</div>
+    <div class="practice-legend">
+      <span><span class="legend-line" style="background:var(--blue);vertical-align:middle;margin-right:3px"></span> Fall</span>
+      <span><span class="legend-line" style="background:var(--teal);vertical-align:middle;margin-right:3px"></span> Winter</span>
+    </div>
+    ${pracBars}
+  </div>`;
+}
+
+function renderOffTrack(school) {
+  const data = getOffTrack(school);
+  const s = SCHOOLS.find(x => x.code === school);
+  if (!data.length) return '<div style="color:var(--text-light);padding:16px">No off-track data for this school.</div>';
+
+  const totalQ2 = data.reduce((sum, d) => sum + Math.round(d.q1N * d.q2Pct / 100), 0);
+  const totalN = data.reduce((sum, d) => sum + d.q1N, 0);
+  const overallPct = totalN > 0 ? Math.round(totalQ2 / totalN * 100) : 0;
+
+  const rows = data.map(d => {
+    const trend = +(d.q2Pct - d.q1Pct).toFixed(1);
+    const trendColor = trend < 0 ? 'var(--exceeded)' : 'var(--not-met)';
+    const trendIcon = trend < 0 ? '▼' : trend > 0 ? '▲' : '—';
+    return `<tr>
+      <td>Grade ${d.grade}</td>
+      <td><span class="ot-chip" style="background:${chipColor(d.q1Pct)}15;color:${chipColor(d.q1Pct)}">${d.q1Pct}%</span></td>
+      <td><span class="ot-chip" style="background:${chipColor(d.q2Pct)}15;color:${chipColor(d.q2Pct)}">${d.q2Pct}%</span></td>
+      <td><span style="font-weight:700;color:${trendColor}">${trendIcon} ${trend !== 0 ? Math.abs(trend)+'pp' : ''}</span></td>
+    </tr>`;
+  }).join('');
+
+  return `<div class="card">
+    <div class="card-title">Off-Track Warning — ${data[0].type}</div>
+    <div class="card-subtitle">% of students off-track by grade and grading period</div>
+    <div class="badges">
+      <div class="badge" style="background:var(--not-met)12;border:1px solid var(--not-met)33">
+        <div class="val" style="color:var(--not-met)">${totalQ2}</div>
+        <div class="lbl">Students off-track</div>
+      </div>
+      <div class="badge" style="background:var(--gold)12;border:1px solid var(--gold)33">
+        <div class="val" style="color:var(--gold)">${overallPct}%</div>
+        <div class="lbl">Overall rate</div>
+      </div>
+    </div>
+    <table class="ot-table">
+      <thead><tr><th>Grade</th><th>Q1</th><th>Q2</th><th>Trend</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function renderIdentity(school) {
+  const data = getSurvey(school, IDENTITY_ITEMS);
+  const gauges = data.map(renderGauge).join('');
+
+  return `<div class="card">
+    <div class="card-title">Mathematical Identity & Agency</div>
+    <div class="card-subtitle">YouthTruth + Student Math Survey — how students see themselves as mathematicians</div>
+    <div class="legend-row">
+      <span><span class="legend-line" style="background:var(--navy)"></span> Your school</span>
+      <span><span class="legend-line" style="background:var(--text-light)"></span> HTH network avg</span>
+    </div>
+    ${gauges}
+    <div class="note-box" style="background:var(--teal)08;border-color:var(--teal)44">
+      <strong style="color:var(--teal)">Student Math Survey (supplemental)</strong><br>
+      School-administered survey capturing perceptions of math class experience, belonging, and agency. Data integrated when available.
+    </div>
+  </div>`;
+}
+
+function renderGrowth(school) {
+  const data = getMap(school);
+  if (!data.length) return '<div style="color:var(--text-light);padding:16px">No MAP data for this school.</div>';
+
+  const cards = data.map(d => `
+    <div class="card">
+      <div class="card-title">Grade ${d.grade}</div>
+      <div class="card-subtitle">MAP Growth — Conditional Growth Index</div>
+      <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:6px">Growth — Median & Distribution</div>
+      ${renderQuintile(d.growthQ, 'Fall → Winter 2025-26', d.growthPctl)}
+      <div class="grid-2">
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:6px">Achievement Fall</div>
+          ${renderQuintile(d.achQFall, '', d.achPctlFall)}
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:6px">Achievement Winter</div>
+          ${renderQuintile(d.achQWinter, '', d.achPctlWinter)}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  return cards + `
+    <div class="card">
+      <div class="card-title">Growth vs. Proficiency Quadrant</div>
+      <div class="card-subtitle">Fall → Winter value-add analysis</div>
+      <div class="placeholder" style="background:var(--blue)08;border:1px dashed var(--blue)33">
+        📍 Scatter plot coming — each dot = a grade-level cohort positioned by proficiency (x) vs growth (y).
+      </div>
+    </div>`;
+}
+
+// ── APP LOGIC ─────────────────────────────────────────────────────────
+let activeTab = 'proficiency';
+let selectedSchool = 'HTH';
+let selectedBand = 'all';
+
+// Read URL params
+const params = new URLSearchParams(window.location.search);
+if (params.get('school')) selectedSchool = params.get('school');
+if (params.get('band')) selectedBand = params.get('band');
+if (params.get('tab')) activeTab = params.get('tab');
+
+function populateSchools() {
+  const sel = document.getElementById('schoolFilter');
+  const schools = selectedBand === 'all' ? SCHOOLS : SCHOOLS.filter(s => s.band === selectedBand);
+  const regions = [...new Set(schools.map(s => s.region))];
+
+  sel.innerHTML = regions.map(r => {
+    const opts = schools.filter(s => s.region === r)
+      .map(s => `<option value="${s.code}" ${s.code === selectedSchool ? 'selected' : ''}>${s.name} (${s.band})</option>`)
+      .join('');
+    return `<optgroup label="${r}">${opts}</optgroup>`;
+  }).join('');
+
+  // If current school not in filtered list, select first
+  if (!schools.find(s => s.code === selectedSchool) && schools.length) {
+    selectedSchool = schools[0].code;
+    sel.value = selectedSchool;
+  }
+}
+
+function renderTabs() {
+  document.getElementById('tabBar').innerHTML = TABS.map(t =>
+    `<button class="tab ${t.id === activeTab ? 'active' : ''}" data-tab="${t.id}">${t.label}</button>`
+  ).join('');
+}
+
+function renderContent() {
+  const s = SCHOOLS.find(x => x.code === selectedSchool);
+  document.getElementById('filterInfo').textContent = s ? `${s.name} · ${s.region} · ${s.band}` : '';
+  document.getElementById('domainDesc').textContent = TABS.find(t => t.id === activeTab)?.desc || '';
+
+  const el = document.getElementById('domainContent');
+  switch (activeTab) {
+    case 'proficiency': el.innerHTML = renderProficiency(selectedSchool); break;
+    case 'engagement': el.innerHTML = renderEngagement(selectedSchool); break;
+    case 'offtrack': el.innerHTML = renderOffTrack(selectedSchool); break;
+    case 'identity': el.innerHTML = renderIdentity(selectedSchool); break;
+    case 'growth': el.innerHTML = renderGrowth(selectedSchool); break;
+  }
+}
+
+function init() {
+  populateSchools();
+  renderTabs();
+  renderContent();
+
+  document.getElementById('bandFilter').value = selectedBand;
+
+  document.getElementById('bandFilter').addEventListener('change', e => {
+    selectedBand = e.target.value;
+    populateSchools();
+    renderContent();
+  });
+
+  document.getElementById('schoolFilter').addEventListener('change', e => {
+    selectedSchool = e.target.value;
+    renderContent();
+  });
+
+  document.getElementById('tabBar').addEventListener('click', e => {
+    const tab = e.target.closest('[data-tab]');
+    if (tab) {
+      activeTab = tab.dataset.tab;
+      renderTabs();
+      renderContent();
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>
